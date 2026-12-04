@@ -73,6 +73,7 @@ namespace std{
 
 #if ! BOOST_SERIALIZATION_DONT_USE_HAS_NEW_OPERATOR
 #include <boost/type_traits/has_new_operator.hpp>
+#include <boost/type_traits/integral_constant.hpp>
 #endif
 
 #include <boost/serialization/serialization.hpp>
@@ -213,14 +214,47 @@ BOOST_DLLEXPORT void iserializer<Archive, T>::load_object_data(
 
 template<class T>
 struct heap_allocation {
+    // Raw storage for a T without a class specific operator new. Since C++17
+    // a type aligned beyond __STDCPP_DEFAULT_NEW_ALIGNMENT__ has to be
+    // allocated with the aligned allocation functions, as new-expressions
+    // and delete-expressions do: ::operator new(std::size_t) only guarantees
+    // the default alignment, and the object is usually destroyed later by a
+    // delete-expression, which then calls the aligned operator delete.
+    #if defined(__cpp_aligned_new)
+        typedef boost::integral_constant<
+            bool,
+            (alignof(T) > __STDCPP_DEFAULT_NEW_ALIGNMENT__)
+        > is_over_aligned;
+        static void * allocate(boost::true_type) {
+            return operator new(sizeof(T), std::align_val_t(alignof(T)));
+        }
+        static void deallocate(void * p, boost::true_type) {
+            (operator delete)(p, std::align_val_t(alignof(T)));
+        }
+    #else
+        typedef boost::false_type is_over_aligned;
+    #endif
+        static void * allocate(boost::false_type) {
+            return operator new(sizeof(T));
+        }
+        static void deallocate(void * p, boost::false_type) {
+            (operator delete)(p);
+        }
+        static void * allocate() {
+            return allocate(is_over_aligned());
+        }
+        static void deallocate(void * p) {
+            deallocate(p, is_over_aligned());
+        }
+
     // boost::has_new_operator< T > doesn't work on these compilers
     #if BOOST_SERIALIZATION_DONT_USE_HAS_NEW_OPERATOR
         // This doesn't handle operator new overload for class T
         static T * invoke_new(){
-            return static_cast<T *>(operator new(sizeof(T)));
+            return static_cast<T *>(allocate());
         }
         static void invoke_delete(T *t){
-            (operator delete(t));
+            deallocate(t);
         }
     #else
         // note: we presume that a true value for has_new_operator
@@ -244,11 +278,11 @@ struct heap_allocation {
         };
         struct doesnt_have_new_operator {
             static T* invoke_new() {
-                return static_cast<T *>(operator new(sizeof(T)));
+                return static_cast<T *>(allocate());
             }
             static void invoke_delete(T * t) {
                 // Note: I'm reliance upon automatic conversion from T * to void * here
-                (operator delete)(t);
+                deallocate(t);
             }
         };
         static T * invoke_new() {
