@@ -72,8 +72,7 @@ public:
         array_size_too_short,// array being loaded doesn't fit in array allocated
         input_stream_error, // error on input stream
         invalid_class_name, // class name greater than the maximum permitted.
-                            // most likely a corrupted archive or an attempt
-                            // to insert virus via buffer overrun method.
+                            // most likely a corrupted archive.
         unregistered_cast,   // base - derived relationship not registered with
                             // void_cast_register
         unsupported_class_version, // type saved with a version # greater than the

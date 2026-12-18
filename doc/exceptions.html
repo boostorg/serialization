@@ -49,6 +49,11 @@ in the files <a href="../../../boost/archive/archive_exception.hpp">
 archive_exception.hpp</a>
 and <a href="../../../boost/archive/basic_xml_archive.hpp">
 basic_xml_archive.hpp</a>.
+<p>
+When loading, these exceptions report the errors which the library detects, most
+of them caused by a corrupted archive. The checks don't make it safe to load an
+archive from an untrusted source: see the
+<a href="https://github.com/boostorg/serialization/security/policy">security policy</a>.
 <pre><code>
 namespace boost {
 namespace archive {
@@ -73,8 +78,7 @@ public:
         array_size_too_short,   // array being loaded doesn't fit in array allocated
         input_stream_error      // error on stream input
         invalid_class_name,     // class name greater than the maximum permitted.
-                                // most likely a corrupted archive or an attempt
-                                // to insert virus via buffer overrun method.
+                                // most likely a corrupted archive.
         unregistered_cast,      // base - derived relationship not registered with 
                                 // void_cast_register
         unsupported_class_version, // type saved with a version # greater than the 
@@ -224,8 +228,8 @@ incident or it may result in an archive with unexpected data in it.
 This, in turn, can result in the throwing of this exception.
 
 <h3><a name="invalid_class_name"><code style="white-space: normal">invalid_class_name</code></a></h3>
-Class name length greater than the maximum permitted. Most likely cause is a corrupted 
-archive  or an attempt to insert a virus via the buffer overrun method.
+Class name length greater than the maximum permitted. Most likely cause is a corrupted
+archive.
 
 <h3><a name="unregistered_cast"><code style="white-space: normal">unregistered_cast</code></a></h3>
 In order to support casting between pointers of base and derived classes
