@@ -73,8 +73,8 @@ namespace std{
 
 #if ! BOOST_SERIALIZATION_DONT_USE_HAS_NEW_OPERATOR
 #include <boost/type_traits/has_new_operator.hpp>
-#include <boost/type_traits/integral_constant.hpp>
 #endif
+#include <boost/type_traits/integral_constant.hpp>
 
 #include <boost/serialization/serialization.hpp>
 #include <boost/serialization/version.hpp>
