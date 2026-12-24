@@ -66,6 +66,7 @@ lib dll_tracking
     ;
 
 test-suite "serialization" :
+     [ test-bsl-run_files test_aligned_pointer ]
      [ test-bsl-run_files test_array : A : :  [ requires cxx11_hdr_array ] ] # BOOST_NO_CXX11_HDR_ARRAY
      [ test-bsl-run_files test_boost_array : A ]
      [ test-bsl-run_files test_native_array : A ]
